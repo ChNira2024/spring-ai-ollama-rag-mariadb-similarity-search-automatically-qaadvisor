@@ -1,0 +1,29 @@
+QuestionAnswerAdvisor::-
+----------------------------
+=>(user request->this advisor->accept the query and do similarity search inside vector db->then get context->and add that context in user query->then send to llm->then llm send response )
+This advisor will do evrything..no need to do manual like similarity search, get context from db...this work will do by this advisor...
+
+=>A vector database stores data that the Al model is unaware of. When a user question is sent to the Al model, a
+QuestionAnswerAdvisor queries the vector database for documents related to the user question.
+
+The response from the vector database is appended to the user text to provide context for the Al model to generate a
+response.
+
+Assuming you have already loaded data into a VectorStore, you can perform Retrieval Augmented Generation
+(RAG) by providing an instance of QuestionAnswerAdvisor to the ChatClient.
+
+ChatResponse response = ChatClient.builder(chatModel)
+.build().prompt ()
+.advisors(new QuestionAnswerAdvisor(vectorStore))
+.user(userText)
+. call()
+. chatResponse();
+=>In this example, the QuestionAnswerAdvisor will perform a similarity seardh over all documents in the Vector
+Database. To restrict the types of documents that are searched, the SearchRequest takes an SQL like filter expres-
+sion that is portable across all VectorStores .
+
+This filter expression can be configured when creating the QuestionAnswerAdvisor and hence will always apply to
+all ChatClient requests, or it can be provided at runtime per request.
+=>Here is how to create an instance of QuestionAnswerAdvisor where the threshold is 0.8 and to return the top 6 results.
+var qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore).searchRequest(SearchRequest.builder().similarityThreshold(0.8d).topK(6).build())
+.build();
